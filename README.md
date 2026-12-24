@@ -1,13 +1,16 @@
 # TimeTablecollege
 
-A university timetable and workload project with a browser-only weekly planner and a separate campus API. Portfolio maintenance by **Sahar Rana**. The original academic work was collaborative (February–June 2025). The December 2026 revision was AI-assisted. Git history records the dates of the repository changes.
+Plan a teaching week, check room and instructor conflicts, and compare teaching loads. The local planner works without a login. Campus mode uses stored subject assignments, instructor availability and spreadsheet reports.
+
+**Maintainer** · Sahar Rana
+**Background** · Collaborative university project, February–June 2025. The December 2026 update introduced conflict detection, workload summaries and automated tests with AI assistance.
 
 ## Try the planner
 
 With the existing frontend dependencies available, run these commands from the repository root in separate terminals as needed.
 
 ```sh
-cd TimeTablecollege/frontend
+cd frontend
 npm run dev
 ```
 
@@ -32,7 +35,7 @@ This is a local sandbox. Use fictional records only. Plans are stored under `tim
 
 ## Campus mode
 
-Requires existing dependencies for both packages, Node 22 and a development MongoDB instance. From TimeTablecollege/server, create an untracked .env from .env.sample. Set PORT to 3000, DB_URL to a disposable development database and JWT_SECRET_KEY to a strong private random value. Run `npm start` there and start Vite as above. Keep this prototype local. Use synthetic data.
+Requires existing dependencies for both packages, Node 22 and a development MongoDB instance. From server, create an untracked .env from .env.sample. Set PORT to 3000, DB_URL to a disposable development database and JWT_SECRET_KEY to a strong private random value. Run `npm start` there and start Vite as above. Keep this prototype local. Use synthetic data.
 
 Registration creates a teacher account. An administrator must be provisioned separately in the development database for saved timetable edits and deletions. Sign in again after the update because sessions now require expiry. Previous shared workbooks are excluded. Re-upload an authorised XLSX file (5 MiB maximum) for your account. Sheet names include “Faculty Workload” and “Course Stream Report”.
 
@@ -41,13 +44,13 @@ Registration creates a teacher account. An administrator must be provisioned sep
 From the repository root, with the corresponding dependencies available:
 
 ```sh
-node --test TimeTablecollege/frontend/src/planner/schedule.test.js
-node --test TimeTablecollege/server/routes.test.js
-cd TimeTablecollege/frontend
+node --test frontend/src/planner/schedule.test.js
+node --test server/routes.test.js
+cd frontend
 npm run build
 ```
 
-The first suite uses only Node. The second runs a temporary loopback Express server without a database. See [the engineering walkthrough](WALKTHROUGH.md) for limitations, exercises and interview questions.
+The first suite uses only Node. The second runs a temporary loopback Express server without a database.
 
 ## Scope
 
