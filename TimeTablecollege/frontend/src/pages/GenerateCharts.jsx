@@ -16,6 +16,7 @@ const GenerateCharts = () => {
             return;
         }
 
+        setChartsVisible(false)
         const formData = new FormData();
         formData.append('file', file);
 
@@ -23,7 +24,7 @@ const GenerateCharts = () => {
             const response = await uploadFile('/api/chart/draw-graphs', formData);
 
             // console.log(response)
-            if (response.status !== 200) {
+            if (response.status === 200) {
 
                 setChartsVisible(true);
 
@@ -31,7 +32,7 @@ const GenerateCharts = () => {
 
             } else {
 
-                alert("File upload failed.");
+                alert(response.message || "File upload failed.");
             }
         } catch (error) {
 
@@ -47,7 +48,7 @@ const GenerateCharts = () => {
                 <div className="flex justify-between items-center space-x-4 p-4 shadow border-b-2 border-text-gray-800">
                     <div className="w-full">
                         <input
-                            type="file"
+                            type="file" accept=".xlsx" aria-label="Workload workbook"
                             onChange={(e) => setFile(e.target.files?.[0] || null)}
                             className="border border-gray-800 rounded p-2 w-full text-gray-800 "
                         />

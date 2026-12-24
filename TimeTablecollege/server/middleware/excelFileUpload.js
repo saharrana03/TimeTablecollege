@@ -4,10 +4,11 @@ const path = require('path')
 const storage = multer.diskStorage({
 
     destination: (req, file, cb) => {
-        cb(null, 'uploads/')
+        const dir = path.join('uploads', String(req.id))
+        require('fs').mkdir(dir, {recursive:true}, error => cb(error, dir))
     },
     filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname))
+        cb(null, require('crypto').randomUUID() + path.extname(file.originalname))
     }
 })
 
@@ -16,16 +17,16 @@ const fileFilter = (req, file, cb) => {
         // Allowed MIME types
         const allowedMimes = [
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // XLSX
-            "application/vnd.ms-excel" // XLS
+
         ];
 
-        const extname = [".xlsx", ".xls"].includes(path.extname(file.originalname).toLowerCase());
+        const extname = [".xlsx"].includes(path.extname(file.originalname).toLowerCase());
         const mimetype = allowedMimes.includes(file.mimetype);
 
         if (mimetype && extname) {
             cb(null, true);
         } else {
-            cb(new Error('Error: Please upload an Excel file!'));
+            cb(new Error('Choose an XLSX workbook.'));
         }
     } catch (error) {
         console.error(error);
@@ -34,7 +35,7 @@ const fileFilter = (req, file, cb) => {
 };
 
 const uploadExcelFile = multer({
-    storage, fileFilter
+    storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024, files: 1 }
 })
 
 module.exports = uploadExcelFile

@@ -7,7 +7,7 @@ async function generate_token(id) {
         // console.log('token --> ', process.env.JWT_SECRET_KEY, id)
         
         const user_id = { user_id: id }
-        const token = jwt.sign(user_id, process.env.JWT_SECRET_KEY)
+        const token = jwt.sign(user_id, process.env.JWT_SECRET_KEY, { expiresIn: '8h' })
         return token
 
     } catch (error) {

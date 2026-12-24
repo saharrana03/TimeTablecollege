@@ -12,7 +12,11 @@ export default async function getRequest(endPoint) {
         },
     })
 
-    const response = await res.json()
+    if (res.status === 401 && token && !endPoint.startsWith('/api/auth/')) {
+        localStorage.removeItem('token')
+        window.location.assign('/login')
+    }
+    const response = await res.json().catch(() => ({status:res.status,message:'Unexpected server response.'}))
 
     // console.log('get request', response)
 

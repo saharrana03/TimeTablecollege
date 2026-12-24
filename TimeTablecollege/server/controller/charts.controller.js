@@ -6,9 +6,9 @@ const fs = require('fs');
 const uploadFile = async (req, res) => {
     try {
         if (req.file) {
-            res.status(200).json({ messsage: "File uploaded successfully" })
+            res.status(200).json({ message: "File uploaded successfully" })
         } else {
-            res.status(400).json({ messsage: "No file upload" })
+            res.status(400).json({ message: "No file upload" })
         }
     } catch (error) {
         console.error("Error while uploading the file", error);
@@ -21,18 +21,20 @@ const uploadFile = async (req, res) => {
 const facultyWorkLoad = async (req, res) => {
     try {
 
-        const dirContent = fs.readdirSync('./uploads');
+        const dir = path.join('uploads', String(req.id))
+        const dirContent = fs.existsSync(dir) ? fs.readdirSync(dir) : []
 
         // console.log('dir', dirContent);
 
         const recentFile = dirContent
             .map(file => ({
                 name: file,
-                time: fs.statSync(path.join('./uploads', file)).mtime.getTime()
+                time: fs.statSync(path.join('uploads', String(req.id), file)).mtime.getTime()
             }))
             .sort((a, b) => b.time - a.time)[0];
 
-        const filePath = './uploads/' + recentFile.name
+        if (!recentFile) return res.status(404).json({message:'Upload a workbook first.'})
+        const filePath = path.join('uploads', String(req.id), recentFile.name)
 
         // console.log('Most recent file:', filePath);
 
@@ -69,18 +71,20 @@ const facultyWorkLoad = async (req, res) => {
 const courses = async (req, res) => {
     try {
 
-        const dirContent = fs.readdirSync('./uploads');
+        const dir = path.join('uploads', String(req.id))
+        const dirContent = fs.existsSync(dir) ? fs.readdirSync(dir) : []
 
         // console.log('dir', dirContent);
 
         const recentFile = dirContent
             .map(file => ({
                 name: file,
-                time: fs.statSync(path.join('./uploads', file)).mtime.getTime()
+                time: fs.statSync(path.join('uploads', String(req.id), file)).mtime.getTime()
             }))
             .sort((a, b) => b.time - a.time)[0];
 
-        const filePath = './uploads/' + recentFile.name
+        if (!recentFile) return res.status(404).json({message:'Upload a workbook first.'})
+        const filePath = path.join('uploads', String(req.id), recentFile.name)
 
         // console.log('Most recent file:', filePath);
 
@@ -127,8 +131,8 @@ const timetable = async (req, res) => {
 
 const departmentSubjects = async (req, res) => {
     try {
-        const dirPath = './uploads';
-        const dirContent = fs.readdirSync(dirPath);
+        const dirPath = path.join('uploads', String(req.id));
+        const dirContent = fs.existsSync(dirPath) ? fs.readdirSync(dirPath) : [];
 
         if (dirContent.length === 0) {
             return res.status(404).json({ error: "No files found in the uploads directory." });
@@ -222,8 +226,8 @@ const departmentSubjects = async (req, res) => {
 
 const facultyWorkLoadStacked = async (req, res) => {
     try {
-        const dirPath = './uploads';
-        const dirContent = fs.readdirSync(dirPath);
+        const dirPath = path.join('uploads', String(req.id));
+        const dirContent = fs.existsSync(dirPath) ? fs.readdirSync(dirPath) : [];
 
         if (dirContent.length === 0) {
             return res.status(404).json({ error: "No files found in the uploads directory." });
@@ -267,8 +271,8 @@ const facultyWorkLoadStacked = async (req, res) => {
 
 const facultyWorkLoadStackedPie = async (req, res) => {
     try {
-        const dirPath = './uploads';
-        const dirContent = fs.readdirSync(dirPath);
+        const dirPath = path.join('uploads', String(req.id));
+        const dirContent = fs.existsSync(dirPath) ? fs.readdirSync(dirPath) : [];
 
         if (dirContent.length === 0) {
             return res.status(404).json({ error: "No files found in the uploads directory." });

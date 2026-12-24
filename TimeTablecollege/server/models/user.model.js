@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs')
 const userSchema = new Schema(
   {
 
+    role: { type: String, enum: ['Admin', 'Teacher'], default: 'Teacher' },
     name: { type: String, required: true },
 
     email: { type: String, unique: true, required: true, lowercase: true, trim: true },

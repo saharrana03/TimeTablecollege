@@ -34,7 +34,6 @@ function Register() {
             const endPoint = '/api/auth/register'
             const response = await postRequest(endPoint, data)
 
-            console.log('register', response)
             if (response.status !== 200) {
 
                 setMessage(response.message)

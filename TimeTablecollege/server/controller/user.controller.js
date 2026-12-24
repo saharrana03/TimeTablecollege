@@ -3,20 +3,7 @@ const { generate_password, compare_password } = require('../utils/hash')
 const { generate_token } = require('../utils/token')
 
 // Create user profile
-/*
-POST /api/users/register
-{
-  "name": "John Doe",
-  "email": "johndoe@example.com",
-  "password": "123456",
-  "role": "Teacher",
-  "department": "Computer",
-  "freeSlots": [
-    { "day": "Monday", "slotNumber": 2 },
-    { "day": "Wednesday", "slotNumber": 4 }
-  ]
-}
-*/
+
 const create_user_profile = async (req, res) => {
     try {
 
@@ -53,7 +40,6 @@ const create_user_profile = async (req, res) => {
 
     } catch (error) {
 
-        console.log('crearte profile --> ', error)
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",
@@ -84,7 +70,6 @@ const user_login = async (req, res) => {
             })
         }
 
-        console.log('login --> ', user_data)
 
         // check password
         const verified = await compare_password(password, user_data.password)
@@ -120,7 +105,6 @@ const user_login = async (req, res) => {
 
     } catch (error) {
 
-        console.log('login --> ', error)
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",

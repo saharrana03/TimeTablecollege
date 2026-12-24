@@ -9,7 +9,7 @@ const DepartmentTimetableChart = () => {
         const fetchData = async () => {
             try {
                 const response = await getRequest('/api/chart/workload');
-                console.log('work load chart', response);
+
                 const labels = Object.keys(response.data);
                 const values = Object.values(response.data);
 
@@ -23,7 +23,7 @@ const DepartmentTimetableChart = () => {
                     }]
                 });
             } catch (error) {
-                console.log(error);
+
             }
         };
 

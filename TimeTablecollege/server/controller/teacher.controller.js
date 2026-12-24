@@ -26,7 +26,6 @@ const createTeacherProfile = async (req, res) => {
 
     } catch (error) {
 
-        console.log('create teacher --> ', error)
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",
@@ -50,7 +49,7 @@ const viewTeachers = async (req, res) => {
         })
 
     } catch (error) {
-        console.log('view teacher --> ', error)
+
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",
@@ -80,7 +79,7 @@ const viewTeachersByDepartment = async (req, res) => {
 
 
     } catch (error) {
-        console.log('view subject --> ', error)
+
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",

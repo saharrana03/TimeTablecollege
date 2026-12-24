@@ -63,7 +63,6 @@ const AssignSubjects = () => {
 
             const response = await postRequest('/api/teacher/assign-subjects', payload);
 
-            console.log(response)
             if (Number(response.status) === 200) {
 
                 notify(Number(response.status), 'Subjects assigned successfully!');

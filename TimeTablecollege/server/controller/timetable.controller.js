@@ -1,138 +1,25 @@
 const teacherModel = require('../models/Teacher.model')
 const timetableModel = require('../models/Timetable.model')
-const userModel = require('../models/user.model')
-const {TheorySubjects} = require('../models/subjects.model')
-const fs = require('fs')
+const { TheorySubjects, Practicals } = require('../models/subjects.model')
+const preview = require('../utils/preview')
 
-const generateTimetable = async (req, res) => {
-    try {
-        const { department, semester, year } = req.body;
+async function generateTimetable(req,res) {
+  const {department,semester,year} = req.body || {}
+  if (typeof department !== 'string' || typeof year !== 'string' || !['1','2',1,2].includes(semester))
+    return res.status(400).json({message:'Choose a department, year and semester.'})
+  try {
+    const filter = {department,semester,year}
+    const [theory,labs,teachers] = await Promise.all([
+      TheorySubjects.find(filter).lean(), Practicals.find(filter).lean(),
+      teacherModel.find({department}).select('name freeSlots Theory practical').sort({_id:1}).lean()
+    ])
+    if (!theory.length && !labs.length) return res.status(404).json({message:'No subjects match this selection.'})
+    res.status(201).json({timetable:{department,year,semester,...preview(theory,labs,teachers)}})
+  } catch {
+    res.status(500).json({message:'Could not prepare timetable.'})
+  }
+}
 
-        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const slotsPerDay = 6;
-        const breakTime = { day: 'Friday', slotNumber: 5 };
-
-        let schedule = [];
-
-        // 1. Fetch subjects for given branch and year
-        const subjects = await TheorySubjects.find({ department, semester, year }).lean();
-
-        // 2. Fetch all teachers who belong to the branch
-        const teacherIds = subjects.map(s => s.teacherId);
-        const teachers = await userModel.find({ _id: { $in: teacherIds } }).lean();
-
-        console.log('generate teachers -->', teachers)
-        console.log('generate -->', subjects)
-
-        // 3. Map teacherId to teacher details
-        const teacherMap = {};
-        teachers.forEach(teacher => {
-            teacherMap[teacher._id] = teacher;
-        });
-
-        // 4. Initialize subject lecture counters
-        const subjectSlotCounter = {};
-        subjects.forEach(subject => {
-            subjectSlotCounter[subject._id.toString()] = {
-                remaining: subject.type === 'Practical' ? 2 : 3, // default assumption
-                type: subject.type,
-                teacherId: subject.teacherId
-            };
-        });
-
-        // 5. Helper to check if teacher is free
-        const isTeacherFree = (teacher, day, slot) => {
-            return teacher.freeSlots.some(s => s.day === day && s.slotNumber === slot);
-        };
-
-        const assignedSlots = {}; // Track teacher assignments
-
-        for (let day of days) {
-            const daySchedule = { day, slots: [] };
-
-            for (let slotNumber = 1; slotNumber <= slotsPerDay; slotNumber++) {
-                if (day === breakTime.day && slotNumber === breakTime.slotNumber) {
-                    daySchedule.slots.push({ slotNumber, subject: 'Break', teacher: null });
-                    continue;
-                }
-
-                let scheduled = false;
-
-                for (let subject of subjects) {
-                    const subjectId = subject._id.toString();
-                    const teacher = teacherMap[subject.teacherId];
-                    if (!teacher || subjectSlotCounter[subjectId].remaining <= 0) continue;
-
-                    if (subject.type === 'Practical') {
-                        // Practical requires 2 continuous slots
-                        if (slotNumber >= slotsPerDay) continue;
-                        if (
-                            isTeacherFree(teacher, day, slotNumber) &&
-                            isTeacherFree(teacher, day, slotNumber + 1) &&
-                            !(assignedSlots[teacher._id]?.some(s => s.day === day && (s.slot === slotNumber || s.slot === slotNumber + 1)))
-                        ) {
-                            // Assign both slots
-                            daySchedule.slots.push({ slotNumber, subject: subject.name, teacher: teacher.name });
-                            daySchedule.slots.push({ slotNumber: slotNumber + 1, subject: subject.name, teacher: teacher.name });
-
-                            assignedSlots[teacher._id] = assignedSlots[teacher._id] || [];
-                            assignedSlots[teacher._id].push({ day, slot: slotNumber });
-                            assignedSlots[teacher._id].push({ day, slot: slotNumber + 1 });
-
-                            subjectSlotCounter[subjectId].remaining = 0;
-                            slotNumber++; // Skip next slot
-                            scheduled = true;
-                            break;
-                        }
-                    } else {
-                        // Theory
-                        if (
-                            isTeacherFree(teacher, day, slotNumber) &&
-                            !(assignedSlots[teacher._id]?.some(s => s.day === day && s.slot === slotNumber))
-                        ) {
-                            daySchedule.slots.push({ slotNumber, subject: subject.name, teacher: teacher.name });
-
-                            assignedSlots[teacher._id] = assignedSlots[teacher._id] || [];
-                            assignedSlots[teacher._id].push({ day, slot: slotNumber });
-
-                            subjectSlotCounter[subjectId].remaining--;
-                            scheduled = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!scheduled) {
-                    daySchedule.slots.push({ slotNumber, subject: 'Free', teacher: null });
-                }
-            }
-
-            schedule.push(daySchedule);
-        }
-
-        const timetable = new timetableModel({ department, year, semester, schedule });
-        // await timetable.save();
-
-        // fs.writeFile('./temp.json', JSON.stringify(timetable, null, 2), (err) => {
-        //     if (err)
-        //         console.log(err)
-        // })
-
-        res.status(201).json({ message: 'Timetable generated successfully', timetable });
-
-    } catch (error) {
-        console.error('Error generating timetable:', error);
-        res.status(500).json({ message: 'Server error', error: error.message });
-    }
-};
-
-
-
-/*
-Fetch Timetable for a Specific Class
-GET /api/timetable/Computer/First Year
-Authorization: Bearer your_token_here
-*/
 const fetchTimetableOfSpfecificClass = async (req, res) => {
 
     try {

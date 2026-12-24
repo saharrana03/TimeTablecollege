@@ -28,7 +28,7 @@ const Teachers = () => {
     const response = await getRequest('/api/teacher/view-teacher')
 
     setTeachers(response.teachers)
-    console.log(response)
+
   }
 
   const handleDepartmentFilterChange = async (e) => {
@@ -39,7 +39,7 @@ const Teachers = () => {
     const response = await getRequest(`/api/teacher/view-teacher-by-department/${filter}`)
 
     setTeachers(response.teachers)
-    console.log(response)
+
   }
 
   const handleCheckboxChange = (day) => {

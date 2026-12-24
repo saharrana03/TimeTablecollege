@@ -12,7 +12,7 @@ const initialTimetable = [{
         '10:15-10:30', // Short Break
         '10:30-11:20',
         '11:20-12:10',
-        '12:10-01:00',
+        '12:10-13:00',
     ],
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     schedule: {
@@ -23,7 +23,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'PPL' },
             '11:20-12:10': { subject: 'DSA-PR B1 / MP-PR B2', room: '141 / 212' },
-            '12:10-01:00': null,
+            '12:10-13:00': null,
         },
         'Tuesday': {
             '07:45-08:35': { subject: 'SEN' },
@@ -32,7 +32,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'MP' },
             '11:20-12:10': { subject: 'Library B1 / DSA-PR B2', room: 'Library / 141' },
-            '12:10-01:00': null,
+            '12:10-13:00': null,
         },
         'Wednesday': {
             '07:45-08:35': { subject: 'SEN' },
@@ -41,7 +41,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'COC/AC' },
             '11:20-12:10': { subject: 'MP-PR B1 / DSA-PR B2', room: '212 / 141' },
-            '12:10-01:00': { subject: 'DSA-PR B2', room: '141' },
+            '12:10-13:00': { subject: 'DSA-PR B2', room: '141' },
         },
         'Thursday': {
             '07:45-08:35': { subject: 'DSA' },
@@ -50,7 +50,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'MP' },
             '11:20-12:10': { subject: 'DSA-PR B1 / Library B2', room: '141 / Library' },
-            '12:10-01:00': null,
+            '12:10-13:00': null,
         },
         'Friday': {
             '07:45-08:35': { subject: 'MP' },
@@ -59,7 +59,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'EM-III' },
             '11:20-12:10': { subject: 'PPL' },
-            '12:10-01:00': null,
+            '12:10-13:00': null,
         },
         'Saturday': {
             '07:45-08:35': { subject: 'EM-III' },
@@ -68,7 +68,7 @@ const initialTimetable = [{
             '10:15-10:30': { subject: 'Break', room: null },
             '10:30-11:20': { subject: 'PPL' },
             '11:20-12:10': null,
-            '12:10-01:00': { subject: 'PBL' },
+            '12:10-13:00': { subject: 'PBL' },
         },
     },
 }];
@@ -77,29 +77,25 @@ const Timetable = () => {
 
     // const [timetable] = useState(initialTimetable);
     const [view, setView] = useState("list");
-    const [departmentFilter, setDepartmentFilter] = useState('')
+
     const [timetable, setTimetable] = useState(initialTimetable);
-    const [formData, setFormData] = useState({ department: "", year: "", semester: "" });
+    const [formData, setFormData] = useState({ department: "", year: "", semester: "1" });
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-
-
-        // setTeachers([...teachers, newTeacher]);
-        setFormData({ department: "", year: "", semester: "" });
-
-        // console.log("Sending semester:", formData);
-
-        const response = await postRequest("/api/timetable/generate", formData);
-
-
-        console.log(response);
-       
-        // notify(response.status, response.message)
-    };
-
-
+    const [message,setMessage] = useState('Example schedule')
+    const handleSubmit = async event => {
+        event.preventDefault()
+        try {
+            const {timetable: plan, message} = await postRequest('/api/timetable/generate',formData)
+            if (!plan) return setMessage(message || 'Unable to generate preview.')
+            const timeSlots = initialTimetable[0].timeSlots
+            const schedule = Object.fromEntries(plan.schedule.map(({day,slots}) =>
+                [day,Object.fromEntries(timeSlots.map((time,i) =>
+                    [time,i===3 ? {subject:'Break'} : slots[i>3 ? i-1 : i]]))]))
+            setTimetable([{...initialTimetable[0],schedule}])
+            setMessage('Preview only. Unplaced periods: '+(plan.unplaced.map(x=>x.name+' ('+x.remaining+')').join(', ') || 'none'))
+            setView('list')
+        } catch { setMessage('Could not reach the server. Your selections are unchanged.') }
+    }
 
     return (
 
@@ -121,6 +117,7 @@ const Timetable = () => {
             </div>
 
 
+            <p role="status">{message}</p>
             {view === "create" ? (
                 <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-sm w-full">
                     <h2 className="text-xl font-semibold mb-6">Create Timetable</h2>
@@ -169,37 +166,6 @@ const Timetable = () => {
                 </form>
             ) : (
                 <>
-                    {/* search */}
-
-                    <div className='flex w-full justify-center items-center gap-2'>
-
-                        <div className="w-full">
-                            <select value={departmentFilter} onChange={(e) => { setDepartmentFilter(e.target.value) }} className="w-full p-2 border border-gray-300 rounded-lg" required>
-                                <option value="All">Select a department</option>
-                                <option value="Civil">Civil</option>
-                                <option value="Computer">Computer</option>
-                                <option value="Electrical">Electrical</option>
-                                <option value="ENTC">ENTC</option>
-                                <option value="Mechanical">Mechanical</option>
-                            </select>
-                        </div>
-                        {/* <div className="w-full">
-                            <select value={semester} onChange={(e) => { setSemester(e.target.value) }} className="w-full p-2 border border-gray-300 rounded-lg" required>
-                                <option value="1">1st Sem</option>
-                                <option value="2">2nd Sem</option>
-                            </select>
-                        </div> */}
-
-                        <div>
-                            <button
-                                // onClick={handleSubmit}
-                                className='bg-green-700 text-white p-1 border rounded-lg cursor-pointer hover:bg-green-900'>
-                                Generate
-                            </button>
-                        </div>
-
-                    </div>
-
                     <div className="w-full max-w-6xl mx-auto mt-8 bg-white shadow-lg rounded-lg overflow-x-auto">
 
                         <div className="flex flex-col">
@@ -235,7 +201,7 @@ const Timetable = () => {
                                                                     <p className="text-center text-yellow-600 font-semibold">Break</p>
                                                                 ) : (
                                                                     <div className="text-center">
-                                                                        <p className="font-medium text-gray-900">{slot.subject}</p>
+                                                                        <p className="font-medium text-gray-900">{slot.subject}</p><small>{slot.teacher}</small>
                                                                     </div>
                                                                 )
                                                             ) : (

@@ -1,20 +1,19 @@
 {
-    "name": "snape",
-    "email": "snape@hogwardz.com",
-    "department": "Computer",
-   
-    "freeSlots": [
-        {
-            "day": "Monday",
-            "slotNumber": 1
-        },
-        {
-            "day": "Tuesday",
-            "slotNumber": 2
-        },
-        {
-            "day": "Wednesday",
-            "slotNumber": 3
-        }
-    ]
+  "name": "Faculty A",
+  "email": "faculty-a@example.invalid",
+  "department": "Computer",
+  "freeSlots": [
+    {
+      "day": "Monday",
+      "slotNumber": 1
+    },
+    {
+      "day": "Tuesday",
+      "slotNumber": 2
+    },
+    {
+      "day": "Wednesday",
+      "slotNumber": 3
+    }
+  ]
 }

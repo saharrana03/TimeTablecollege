@@ -8,7 +8,7 @@ const FacultyQualificationChart = () => {
     useEffect(() => {
         const fetchData = async () => {
             const response = await getRequest('/api/chart/qualification');
-            console.log('qualification chart', response);
+
 
             const labels = Object.keys(response.data);
             const values = Object.values(response.data);

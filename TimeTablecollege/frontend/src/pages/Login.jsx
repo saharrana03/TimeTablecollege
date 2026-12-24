@@ -63,19 +63,20 @@ function Login() {
     return (
         <div className="flex flex-col items-center justify-center h-screen">
             <h1 className="text-2xl font-bold mb-4">Login</h1>
-            <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-md mb-36 w-[60vw]">
+            <Link className="underline text-teal-800" to="/planner">Try the weekly planner without signing in</Link>
+            <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-md mb-36 w-full max-w-md">
 
             <p className="text-xl">{message}</p>
                 <input
                     type="email"
-                    placeholder="Email"
+                    aria-label="Email" autoComplete="email" placeholder="Email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="border p-2 mb-2 w-full"
                 />
                 <input
                     type="password"
-                    placeholder="Password"
+                    aria-label="Password" autoComplete="current-password" placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="border p-2 mb-2 w-full"
@@ -83,7 +84,7 @@ function Login() {
 
                 <div className="flex flex-col">
 
-                    <Link to={'/register'}>Dont Have an account <span className="underline"> Register</span></Link>
+                    <Link to={'/register'}>Need an account? <span className="underline"> Register</span></Link>
                     <button className="bg-blue-500 text-white px-4 py-2 rounded mt-4 hover:cursor-pointer" type="submit">Login</button>
                 </div>
             </form>

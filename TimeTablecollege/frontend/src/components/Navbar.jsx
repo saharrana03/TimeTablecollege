@@ -7,15 +7,15 @@ const Navbar = () => {
   return (
 
     <div className="bg-white  p-4">
-      <nav className="flex items-center justify-between max-w-6xl mx-auto">
+      <nav className="flex flex-wrap gap-3 items-center justify-between max-w-6xl mx-auto">
         {/* Logo/Home Link */}
         <Link to="/" className="flex items-center space-x-2">
           <Home className="h-6 w-6 text-blue-500" />
           <span className="text-xl font-semibold">TimeTable</span>
         </Link>
 
-        {/* Navigation Links */}
-        <div className="flex space-x-6">
+        <Link to="/planner">Sample planner</Link>
+        <div className="flex flex-wrap gap-4">
           <Link 
             to="/subjects" 
             className="flex items-center space-x-1 text-gray-600 hover:text-blue-500 transition"

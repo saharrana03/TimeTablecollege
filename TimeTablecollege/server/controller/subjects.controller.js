@@ -50,7 +50,7 @@ const addSubject = async (req, res) => {
         })
 
     } catch (error) {
-        console.log('Add subject --> ', error)
+
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",
@@ -72,7 +72,7 @@ const viewSubject = async (req, res) => {
 
 
     } catch (error) {
-        console.log('view subject --> ', error)
+
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",
@@ -113,7 +113,7 @@ const viewSubjectByDepartment = async (req, res) => {
 
 
     } catch (error) {
-        console.log('view subject --> ', error)
+
         res.status(500).json({
             "status": 500,
             "error": "Internal Server Error",

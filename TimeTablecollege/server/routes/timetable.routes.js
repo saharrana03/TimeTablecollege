@@ -3,11 +3,11 @@ const { adminMiddleware, verify_jwt_token } = require('../middleware/verifyToken
 const { generateTimetable, fetchTimetableOfSpfecificClass, fetchTimetableOfSpfecificTeacher, updateTimeTable, deleteTimetable } = require('../controller/timetable.controller')
 const timetableRoute = express.Router()
 
-timetableRoute.post('/generate', verify_jwt_token, adminMiddleware, generateTimetable)
-
-timetableRoute.get('/:branch/:year', verify_jwt_token, fetchTimetableOfSpfecificClass)
+timetableRoute.post('/generate', verify_jwt_token, generateTimetable)
 
 timetableRoute.get('/teacher/:teacherId', verify_jwt_token, fetchTimetableOfSpfecificTeacher)
+
+timetableRoute.get('/:branch/:year', verify_jwt_token, fetchTimetableOfSpfecificClass)
 
 timetableRoute.put('/:id', verify_jwt_token, adminMiddleware, updateTimeTable)
 

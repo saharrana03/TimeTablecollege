@@ -22,7 +22,6 @@ export default function Subjects() {
 
         const response = await getRequest(`/api/subject/view-subjects-by-department/${filter}`)
 
-        console.log(response)
         setPracticals([...response.SE_practicals, ...response.TE_practicals, ...response.BE_practicals])
         setSubjects([...response.SE_subjects, ...response.TE_subjects, ...response.BE_subjects])
     }
@@ -62,11 +61,11 @@ export default function Subjects() {
             subjects,
             practicals
         };
-        console.log(formData)
+
 
         // Make Network Request 
         const response = await postRequest('/api/subject/add-subject', formData)
-        console.log(response)
+
 
         const notify = () => {
             if (response.status !== 201) {
@@ -105,7 +104,7 @@ export default function Subjects() {
             notify()
         } else {
             notify()
-            console.log('added')
+
         }
     };
 
