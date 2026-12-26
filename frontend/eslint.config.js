@@ -35,4 +35,9 @@ export default [
       ],
     },
   },
+  {
+    // React 19 no longer runs propTypes on function components.
+    files: ['src/planner/*.jsx'],
+    rules: {'react/prop-types':'off'},
+  },
 ]

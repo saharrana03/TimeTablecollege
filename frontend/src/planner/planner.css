@@ -17,3 +17,85 @@
 .planner [role=alert] {color:#9e2525}
 .planner :focus-visible {outline:3px solid #204ec2;outline-offset:3px}
 @media(max-width:760px){.planner .workspace{grid-template-columns:1fr}.planner .filters{justify-content:start;gap:6px}}
+
+.planner .actions {display:flex;flex-wrap:wrap;gap:8px}
+.planner button:disabled {opacity:.55;cursor:not-allowed;text-decoration:none}
+.planner .suggestion,.planner .edit-note {background:#e5f6ef;color:#075e56;padding:12px;border-radius:8px;margin:10px 0}
+.planner .suggestion {width:100%;border-color:#075e56}
+.planner form {min-width:0}
+
+.planner {--ink:#12344b;--green:#075e56;--line:#d6e0e6;font-variant-numeric:tabular-nums}
+.planner header span,.planner .hint,.planner .results {color:#51697b;font-size:.92rem;font-weight:400}
+.planner .bar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.planner h1 {margin:14px 0 4px;line-height:1.13}
+.planner .stats {display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);color:white;margin-top:22px;border-radius:16px;overflow:hidden}
+.planner .stats div {padding:17px 22px;border:1px solid #ffffff15}
+.planner dt {font-size:.84rem;color:#c3dfeb}
+.planner dd {font-size:clamp(1.1rem,2.1vw,1.55rem);font-weight:650}
+.planner .workspace {grid-template-columns:minmax(0,1fr) minmax(285px,29%);gap:16px}
+.planner section,.planner form {padding:18px}
+.planner h2 {margin:4px 0 10px}
+.planner button {font-size:.875rem}
+.planner button:not(:disabled):hover {background:#e2f1ef;color:var(--ink);text-decoration:none}
+.planner [role=status] {color:var(--green);font-weight:600;margin:6px 0}
+.planner input[type=search] {background:#f8fafb;margin-top:12px}
+.planner .filters {justify-content:start;gap:6px}
+.planner .filters button {flex:1;padding:6px;min-width:44px}
+.planner .results {min-height:48px}
+.planner .calendar {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin-bottom:24px}
+.planner .calendar.single {grid-template-columns:1fr}
+.planner .day {background:#f1f5f7;border-radius:10px;padding:10px;min-width:0}
+.planner h3 {display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.planner h3 span {background:#dce7ec;padding:2px 9px;border-radius:20px;font-size:.8rem}
+.planner .day .hint {padding:18px 0;text-align:center}
+.planner article {display:block;background:white;padding:10px;margin-top:8px;border:1px solid var(--line);border-left:4px solid #0d8074;border-radius:7px;color:var(--green);font-size:.84rem;font-weight:600}
+.planner .day:nth-child(even) article {border-left-color:#4978c1}
+.planner article.active {outline:2px solid var(--green)}
+.planner h4 {font-size:1.02rem;color:var(--ink);margin-top:4px}
+.planner article p {color:#445c6f;font-weight:400}
+.planner article .actions {margin-top:6px}
+.planner article button {padding:3px 5px;border-color:transparent}
+.planner article button:last-child {color:#95392d}
+.planner .load {margin-top:14px}
+.planner meter {accent-color:var(--green);height:14px}
+.planner .times {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.planner label {display:block;font-weight:600;font-size:.925rem}
+.planner form input,.planner select {font-size:1rem;font-weight:400;min-width:0;padding:8px}
+.planner .empty {padding:24px;background:#f1f5f7;margin-bottom:20px;border-radius:10px}
+@media(min-width:761px) and (min-height:750px){.planner form{position:sticky;top:14px}}
+@media(max-width:760px){
+  .planner .workspace {grid-template-columns:minmax(0,1fr)}
+  .planner .stats {grid-template-columns:1fr 1fr}
+  .planner .stats div {padding:12px}
+  .planner section,.planner form {padding:12px}
+}
+@media print {
+  .planner {padding:0;background:white}
+  .planner header,.planner form,.planner button,.planner input,.planner .hint,.planner [role=status],.planner .filters {display:none}
+  .planner .workspace,.planner .calendar {display:block}
+  .planner .stats,.planner dt {color:black;background:white}
+  .planner article,.planner .load {break-inside:avoid}
+  .planner h3 {break-after:avoid}
+  .planner section {border:none;padding:0}
+}
+
+.planner [hidden] {display:none!important}
+.planner fieldset {min-width:0}
+.planner .plan-tools {margin-top:16px}
+.planner .plan-tools button {background:white}
+.planner .axis-scroll {overflow-x:auto;max-height:70vh;margin:12px 0 24px;isolation:isolate}
+.planner .axis-labels {position:sticky;top:0;z-index:2;display:flex;margin-left:54px;background:#fff;color:#405469;font-size:.81rem;padding:8px 0}
+.planner .axis-labels span {flex:1}
+.planner .axis-row {display:grid;grid-template-columns:54px 1fr;border-top:1px solid var(--line)}
+.planner .axis-row strong {background:white;position:sticky;left:0;z-index:1;padding-top:16px}
+.planner .tracks {position:relative;background-image:linear-gradient(to right,#cfdee3 1px,transparent 1px)}
+.planner .lane {height:68px;position:relative}
+.planner .lane button {position:absolute;top:5px;height:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#d7f2eb;color:#075449;border:0;border-left:3px solid #08786d;padding:4px;text-align:left;font-size:.78rem}
+.planner .lane button.blocked {background:#fff0d9;color:#803d09;border-color:#c25b13}
+.planner .tracks i {position:absolute;top:0;bottom:0;border-left:3px dashed #125ca8;pointer-events:none}
+@media print {
+ .planner .plan-tools,.planner .workspace .actions {display:none}
+ .planner .axis-scroll {overflow:visible;max-height:none}
+ .planner .axis-scroll>div {min-width:0!important}
+ .planner .lane button {display:block}
+}

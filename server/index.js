@@ -5,6 +5,7 @@ dotenv.config()
 
 const app =  express()
 
+app.use('/planner', express.json({limit:'256kb'}), require('./routes/planner.routes')())
 app.use(express.json())
 
 const PORT = process.env.PORT

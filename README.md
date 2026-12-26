@@ -16,12 +16,25 @@ npm run dev
 
 Open the local address printed by Vite and follow **Try the weekly planner** on the login screen, or open **/planner** directly. No account or MongoDB needed for this route.
 
-1. Try booking B12 on Monday from 10:00 to 11:00. Algorithms already uses the room until 10:30.
-2. Keep the form entries and change the start to 10:30. Choose Faculty A and add the class.
+1. Edit Databases and change Tuesday to Monday. Try saving. Algorithms already uses Faculty A and B12 until 10:30.
+2. Select the suggested 10:30–12:00 interval. The Tuesday class stays in place until you save. Cancel to discard the draft, or save to move it.
 3. Filter to Tuesday. The list changes but the weekly totals still cover the whole week.
 4. Reload to check browser persistence. Restore the sample week when done.
 
 This is a local sandbox. Use fictional records only. Plans are stored under `timetable.demo.v1` on this browser origin. Clearing site data removes them. There is no cloud sync.
+
+## Explore the week
+
+- Search by teacher, course or room and combine the query with a day filter. The calendar and print view reflect that selection. The summary and workload bars always cover the full week.
+- Teaching time adds up class durations, including simultaneous classes taught by different teachers. Bars are relative to the busiest teacher, not a contractual limit.
+- Undo reverses the most recent add, edit, removal or sample reset. Only one previous plan is kept in memory, and reloading clears it.
+- Print the current schedule using the browser print dialog. Filters, editing controls and draft classes are excluded.
+
+## How rescheduling works
+
+The planner treats each class as a half-open interval: its start is occupied and its end is free. Editing excludes only the original row by object identity, so sorting or filtering cannot redirect the edit. The form holds the draft. A failed validation leaves both the stored plan and the draft intact.
+
+When a teacher or room is busy, the planner sorts that day’s relevant bookings by start time. It keeps the requested duration, skips past blockers and stops at the first gap that fits. This takes O(n log n) time and O(n) extra space. The suggestion is optional and is validated again on save. There is no suggestion if the class cannot finish by 23:59. This is a same-day search, not a check of campus availability.
 
 ## Architecture
 
@@ -44,13 +57,20 @@ Registration creates a teacher account. An administrator must be provisioned sep
 From the repository root, with the corresponding dependencies available:
 
 ```sh
-node --test frontend/src/planner/schedule.test.js
-node --test server/routes.test.js
+node --test frontend/src/planner/*.test.js server/*.test.js
 cd frontend
 npm run build
 ```
 
-The first suite uses only Node. The second runs a temporary loopback Express server without a database.
+The planner unit tests use only Node. The API tests use temporary loopback servers with an in-memory planner store by default. CI_PLANNER_MONGO=1 selects a disposable MongoDB on localhost:27017/planner_ci for the planner integration test. The read-only GitHub Actions workflow prepares dependencies on the hosted runner, runs the database tests, lints the planner, builds campus mode and runs browser tests. In frontend, node browser.test.mjs runs the browser tests when playwright-core is already resolvable and CHROME_BIN points to Chrome.
+
+## Planner features
+
+- Timeline shows parallel sessions in separate lanes. Drag to a new day and start time (15-minute increments), review the draft, then save. For keyboard or touch, select an entry and edit its day and time. Use Week for the full details of very short entries.
+- Choose Teacher unavailable to reserve a period without adding teaching minutes or occupying a room. Blocks constrain this planner only. Campus preview uses teacher records and period numbers separately.
+- Export week downloads all entries. Import CSV replaces the plan only after validation and confirmation. UTF-8 header: course,teacher,room,day,start,end,type. Use Mon through Sat, 24-hour HH:MM and type class or block. Blocks use course Unavailable and an empty room. The type column can be omitted for classes only. No multiline fields. Limit: 200 entries and 256,000 bytes. Spreadsheet formula prefixes are escaped on export.
+- Signed-in users can save one week per account through /api/planner. Load before editing an existing server plan. The client sends its last known revision. HTTP 409 means another version exists. Export your local work before reloading. The browser cache remains device-local and shared within that browser origin. Use fictional data only.
+- Build the separate browser-only demo with npm run build -- --mode demo from frontend. Serve dist over HTTP. It has no login or sync controls. Do not deploy campus mode as a public demo.
 
 ## Scope
 

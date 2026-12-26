@@ -1,0 +1,32 @@
+name: Check timetable
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix frontend --legacy-peer-deps
+      - run: npm ci --prefix server
+      - run: node --test frontend/src/planner/*.test.js server/*.test.js
+        env:
+          CI_PLANNER_MONGO: '1'
+      - working-directory: frontend
+        run: |
+          node node_modules/eslint/bin/eslint.js src/planner src/demo.jsx browser.test.mjs
+          npm run build
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_BIN="$(which google-chrome)" node browser.test.mjs
