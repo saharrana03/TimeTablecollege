@@ -31,7 +31,10 @@ try {
   await button('Timeline').click()
   const item = page.locator('.lane button').filter({hasText:'Algorithms'})
   const fri = page.locator('.tracks').nth(4)
+  // Keep both rows visible so Chrome need not scroll mid-drag.
+  await page.locator('.axis-scroll').evaluate(el => el.scrollIntoView({block:'center'}))
   await item.dragTo(fri,{targetPosition:{x:165,y:30}})
+  assert.equal(await page.locator('[name=day]').inputValue(),'Fri','Drop should stage Friday before saving')
   await button('Save changes').click()
   assert.equal((await rows())[0].day,'Fri')
   await button('Undo last change').click()
@@ -60,6 +63,10 @@ try {
   }
   assert.deepEqual(errors,[])
   console.log('Browser smoke tests passed')
+} catch (error) {
+  const message = String(error.message).split('\n')[0].replaceAll('%','%25').replaceAll('\r','%0D')
+  if (process.env.GITHUB_ACTIONS) console.error('::error::Planner browser test: ' + message)
+  throw error
 } finally {
   await browser?.close()
   server.close()

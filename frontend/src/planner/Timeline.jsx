@@ -21,12 +21,15 @@ export default function Timeline({week, disabled, edit, move}) {
   const hours = last - first
   const position = n => ((n - first * 60) / (hours * 60) * 100) + '%'
 
+  function startAt(event) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return first * 60 + Math.floor((event.clientX - rect.left) / rect.width * hours * 4) * 15
+  }
+
   function hover(event, day) {
     if (!dragging.current) return
     event.preventDefault()
-    const rect = event.currentTarget.getBoundingClientRect()
-    const start = first * 60 + Math.floor((event.clientX - rect.left) / rect.width * hours * 4) * 15
-    setTarget({day, start})
+    setTarget({day, start:startAt(event)})
   }
 
   function finish() {
@@ -49,7 +52,10 @@ export default function Timeline({week, disabled, edit, move}) {
             onDragOver={event => hover(event, day)}
             onDrop={event => {
               event.preventDefault()
-              if (preview && preview.day === day) move(dragging.current, preview)
+              // React may still be rendering the previous dragover position.
+              const row = dragging.current
+              const draft = row && moveTo(row, day, startAt(event))
+              if (draft) move(row, draft)
               finish()
             }}>
             {lanesFor(classes).map((lane,i) => <div key={i} className="lane">

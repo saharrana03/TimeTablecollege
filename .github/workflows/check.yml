@@ -24,9 +24,17 @@ jobs:
       - run: node --test frontend/src/planner/*.test.js server/*.test.js
         env:
           CI_PLANNER_MONGO: '1'
-      - working-directory: frontend
+      - name: Lint planner and browser tests
+        working-directory: frontend
+        run: node node_modules/eslint/bin/eslint.js src/planner src/demo.jsx browser.test.mjs
+      - name: Build campus app
+        working-directory: frontend
+        run: npm run build
+      - name: Prepare Playwright on the runner
+        run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save playwright-core@1.56.1
+      - name: Test planner in Chrome
+        working-directory: frontend
         run: |
-          node node_modules/eslint/bin/eslint.js src/planner src/demo.jsx browser.test.mjs
-          npm run build
-          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save playwright-core@1.56.1
-          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_BIN="$(which google-chrome)" node browser.test.mjs
+          export CHROME_BIN="$(which google-chrome)"
+          "$CHROME_BIN" --version
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node browser.test.mjs
